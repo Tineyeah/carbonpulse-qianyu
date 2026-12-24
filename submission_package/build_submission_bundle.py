@@ -493,14 +493,15 @@ def build_proposal_docx(summaries, sims, fig_paths):
     r_sub.font.color.rgb = RGBColor(51, 65, 85)
 
     # Meta summary card table
-    meta_tbl = doc.add_table(rows=6, cols=2)
+    meta_tbl = doc.add_table(rows=7, cols=2)
     meta_rows = [
         ("参赛作者与单位", "高超（复旦大学 & 长安大学）"),
+        ("在线体验网址（点击直达）", "https://tineyeah.github.io/carbonpulse-qianyu/"),
+        ("GitHub 开源仓库", "https://github.com/Tineyeah/carbonpulse-qianyu"),
         ("申报赛道与形态", "形式 B · 调用高德千舆官方 MCP Server（24 项能力）开发的独立空间智能体应用"),
         ("跨能级实证样本", "上海（S20外环内）· 北京（五环内）· 西安（绕城内）· 南昌（中心四区）· 榆林横山（榆阳·横山）"),
         ("真实数据底座规模", "28,755 条有向路段 × 61–62 天动态车流（含国庆黄金周）+ 707,675 个高精度 48h 人流网格 + 22,609 个空间单元"),
         ("深度编排千舆 MCP 算子", "road_traffic_count、grid_traffic_stats、isochrone、poi_category_stats、crowd_aggregate_profile、regeocode、text_search、personal_map"),
-        ("文档日期与版本", "2026 年 12 月 · v1.1 在线可交互与完整实证版"),
     ]
     for i, (k, v) in enumerate(meta_rows):
         meta_tbl.cell(i, 0).text = k

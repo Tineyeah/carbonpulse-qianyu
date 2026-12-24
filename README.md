@@ -6,10 +6,11 @@
 
 ---
 
-## 🚀 在线体验（GitHub Pages 纯前端交互版）
+## 🚀 在线体验与源码直达
 
-- **在线互动网页**：部署到 GitHub Pages 后即可直接通过浏览器点击体验（支持上海、北京、西安、南昌、榆林横山多城切换、原生高德 GCJ-02 暗夜/标准/卫星底图、What-If 反事实政策推演、碳脉 Agent 透明编排与 Markdown 决策报告一键导出）。
-- **本地完整 MCP 版**：克隆仓库后执行 `python3 backend/server.py --port 8788 --api-key <你的高德千舆Key>`，可实时直连高德千舆官方 MCP Server（24 项空间算子）。
+- **🌐 在线互动体验网页（直接点击打开）**：[https://tineyeah.github.io/carbonpulse-qianyu/](https://tineyeah.github.io/carbonpulse-qianyu/)
+- **💻 GitHub 公开源码仓库**：[https://github.com/Tineyeah/carbonpulse-qianyu](https://github.com/Tineyeah/carbonpulse-qianyu)
+- **⚡ 本地完整 MCP 实时版**：克隆仓库后执行 `python3 backend/server.py --port 8788 --api-key <你的高德千舆Key>`，可实时直连高德千舆官方 MCP Server（24 项空间算子）。
 
 ---
 

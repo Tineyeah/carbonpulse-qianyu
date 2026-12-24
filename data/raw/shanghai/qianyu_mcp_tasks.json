@@ -1,0 +1,41 @@
+{
+  "road_shanghai_ring_p1": {
+    "kind": "road",
+    "mcp_tool": "road_traffic_count",
+    "task_key": "road_shanghai_ring_p1",
+    "startTime": "20260929",
+    "endTime": "20261028",
+    "out_file": "road_traffic_shanghai_ring_20260929_20261028.csv",
+    "requestId": "cp5-road_shanghai_ring_p1-2f4c4a24",
+    "taskId": "at1-b2175c402d63ab3be3ab4abab8825e6f741dd046bd9e5f",
+    "taskType": "ROAD_TRAFFIC_JOB",
+    "status": "downloaded",
+    "bytes": 339380582
+  },
+  "road_shanghai_ring_p2": {
+    "kind": "road",
+    "mcp_tool": "road_traffic_count",
+    "task_key": "road_shanghai_ring_p2",
+    "startTime": "20261029",
+    "endTime": "20261128",
+    "out_file": "road_traffic_shanghai_ring_20261029_20261128.csv",
+    "requestId": "cp5-road_shanghai_ring_p2-248c1911",
+    "taskId": "at1-89501acab5d9b95b08bda33a147096441f39d38ab7eb2e",
+    "taskType": "ROAD_TRAFFIC_JOB",
+    "status": "downloaded",
+    "bytes": 356585909
+  },
+  "grid_shanghai_ring": {
+    "kind": "grid",
+    "mcp_tool": "grid_traffic_stats",
+    "task_key": "grid_shanghai_ring",
+    "startTime": "20251201",
+    "endTime": "20261126",
+    "out_file": "grid_traffic_shanghai_ring_20251201_20261126.csv",
+    "requestId": "cp5-grid_shanghai_ring-54f1b7b9",
+    "taskId": "at1-3912b95be108b0343d768d048117aec6098a139261b935",
+    "taskType": "RESIDENT_STATISTICS_TASK",
+    "status": "downloaded",
+    "bytes": 12678877
+  }
+}

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>碳脉·千舆 | CarbonPulse-Qianyu 城市交通碳排与零碳走廊空间智能体</title>
+  <link rel="stylesheet" href="./vendor/leaflet.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">碳</div>
+      <div>
+        <div class="brand-title">碳脉·千舆 <span style="color:#38bdf8;font-weight:500;">CarbonPulse-Qianyu</span></div>
+        <div class="brand-sub">城市交通碳排与人群暴露空间智能体 · <strong style="color:#cbd5e1;">高超（复旦大学 &amp; 长安大学）</strong></div>
+      </div>
+    </div>
+
+    <nav class="city-tabs" id="cityTabs"></nav>
+
+    <div class="top-actions">
+      <button class="btn" id="btnCompare">多城梯度总览</button>
+      <button class="btn" id="btnPersonalMap">高德踏勘图 (MCP)</button>
+      <button class="btn" id="btnExport">导出决策报告</button>
+      <button class="btn btn-mcp-dry" id="btnMcpModal">千舆 MCP 配置</button>
+      <a class="btn" id="btnGithubRepo" href="https://github.com" target="_blank" rel="noopener" style="text-decoration:none;display:none;">GitHub 源码 ↗</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT PANEL: Diagnostics + What-If Simulator -->
+    <aside class="panel panel-left">
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-tab="diag">空间碳排诊断</button>
+        <button class="panel-tab" data-tab="sim">What-If 政策推演</button>
+      </div>
+
+      <!-- TAB 1: Spatial Diagnostics -->
+      <div class="panel-scroll" id="tabDiag">
+        <div class="card">
+          <div class="card-title">
+            <span id="cityHeaderName">西安 · 基准画像</span>
+            <span class="badge badge-green" id="cityStatusBadge">实证就绪</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;" id="cityArchetype"></div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">年交通尾气碳排 (TTW)</div>
+              <div class="kpi-val val-rose" id="kpiCo2">--</div>
+              <div class="kpi-sub" id="kpiCo2Wtw">WTW: --</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">货车/重卡碳排占比</div>
+              <div class="kpi-val val-amber" id="kpiTruckShare">--</div>
+              <div class="kpi-sub" id="kpiTruckVkt">VKT占比: --</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">新能源 (NEV) 渗透率</div>
+              <div class="kpi-val val-emerald" id="kpiEvShare">--</div>
+              <div class="kpi-sub" id="kpiEvSaved">已年减碳: --</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">人群暴露基尼系数</div>
+              <div class="kpi-val val-sky" id="kpiGini">--</div>
+              <div class="kpi-sub" id="kpiHotspots">红警街区: --</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>空间图层切换</span>
+            <label style="font-size:11px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;">
+              <input type="checkbox" id="toggleCorridors" checked /> 叠加高排走廊
+            </label>
+          </div>
+          <div class="layer-grid" id="layerGrid">
+            <button class="layer-btn active" data-layer="quadrant">四象限暴露诊断</button>
+            <button class="layer-btn" data-layer="ewhei">人群暴露 EWHEI</button>
+            <button class="layer-btn" data-layer="co2_int">碳排强度 (t/ha)</button>
+            <button class="layer-btn" data-layer="trk_s">重卡碳排占比</button>
+            <button class="layer-btn" data-layer="ev_s">新能源渗透率</button>
+            <button class="layer-btn" data-layer="sim_delta">政策暴露降幅</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>62天逐日碳排与国庆跃迁</span>
+            <span class="badge badge-blue" id="holidaySurgeBadge">--</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartDaily"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>动力类型与重卡品牌光谱</span>
+            <span class="badge badge-amber">千舆分品牌车流</span>
+          </div>
+          <div id="powerBars" style="margin-bottom:8px;"></div>
+          <div style="font-size:11px;color:var(--text-2);margin:6px 0 4px;">主力重卡/商用车品牌 Top 5</div>
+          <div id="truckBrandBars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>圈层梯度：距中心距离 vs 碳排与暴露</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartRing"></canvas></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: What-If Policy Simulator -->
+      <div class="panel-scroll hidden" id="tabSim">
+        <div class="card">
+          <div class="card-title">
+            <span>碳核算口径与政策情景</span>
+            <select id="simScope" style="background:var(--bg-0);color:#fff;border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:11px;">
+              <option value="ttw">TTW 尾气直排</option>
+              <option value="wtw">WTW 含电网全生命周期</option>
+            </select>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>重卡电动化 / 换电替代率</span><span class="slider-val" id="valTrkEv">45%</span></div>
+            <input type="range" id="slTrkEv" min="0" max="100" value="45" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>乘用车新能源替代率</span><span class="slider-val" id="valPcEv">25%</span></div>
+            <input type="range" id="slPcEv" min="0" max="100" value="25" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>核心低排放区 (LEZ) 半径</span><span class="slider-val" id="valLezRad">4.5 km</span></div>
+            <input type="range" id="slLezRad" min="0" max="18" step="0.5" value="4.5" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>LEZ 区内燃油车限排力度</span><span class="slider-val" id="valLezCut">35%</span></div>
+            <input type="range" id="slLezCut" min="0" max="80" value="35" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>高密街区过境重卡外环分流</span><span class="slider-val" id="valDivert">35%</span></div>
+            <input type="range" id="slDivert" min="0" max="80" value="35" />
+          </div>
+
+          <div style="display:flex;gap:7px;margin-top:8px;">
+            <button class="btn btn-primary" style="flex:1;" id="btnRunSim">运行反事实推演并刷新地图</button>
+            <button class="btn" id="btnResetSim">默认情景</button>
+          </div>
+        </div>
+
+        <div class="sim-impact-box" id="simImpactBox">
+          <div class="card-title" style="color:#6ee7b7;">
+            <span>反事实政策净效益精算</span>
+            <span class="badge badge-green" id="simScopeBadge">TTW</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">年净减碳量</div>
+              <div class="kpi-val val-emerald" id="simSavedCo2">--</div>
+              <div class="kpi-sub" id="simSavedPct">降幅 --</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">人群暴露降幅</div>
+              <div class="kpi-val val-sky" id="simExpDrop">--</div>
+              <div class="kpi-sub" id="simCleared">消除红警: --</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">碳市场年估值 (¥95/t)</div>
+              <div class="kpi-val val-amber" id="simEtsVal">--</div>
+              <div class="kpi-sub" id="simTrees">等效植树: --</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">暴露不平等基尼变化</div>
+              <div class="kpi-val" style="color:#c4b5fd;" id="simGiniChange">--</div>
+              <div class="kpi-sub" id="simLezBlocks">LEZ覆盖: --</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Top 8 重点获益街区 (点击定位)</span></div>
+          <div id="simBeneficiaries"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: Interactive Spatial Map -->
+    <section class="map-stage">
+      <div id="map"></div>
+
+      <div class="map-overlay-top">
+        <div class="map-pill" id="mapStatusPill">
+          <div style="font-weight:700;font-size:13px;" id="mapTitle">正在加载空间底座...</div>
+          <div style="font-size:11px;color:var(--text-2);" id="mapSub">VKT 守恒自然街区 × 高德千舆 62 天路网车流</div>
+        </div>
+        <div class="map-pill basemap-bar">
+          <span style="font-size:11px;color:var(--text-2);font-weight:600;">底图</span>
+          <select id="basemapSelect" class="basemap-select">
+            <option value="amap_dark" selected>高德暗夜 (GCJ-02 零偏移)</option>
+            <option value="amap_light">高德标准 (GCJ-02 零偏移)</option>
+            <option value="amap_sat">高德卫星影像 (GCJ-02)</option>
+            <option value="carto_dark">CARTO Dark Matter</option>
+            <option value="carto_voyager">CARTO Voyager</option>
+          </select>
+          <span style="font-size:11px;color:var(--text-2);margin-left:6px;">透明度</span>
+          <input type="range" id="opacitySlider" min="15" max="92" value="62" style="width:68px;" />
+        </div>
+      </div>
+
+      <div class="onboarding-overlay" id="onboardingCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#fbbf24;font-size:14px;" id="onboardTitle">城市待接入高德千舆实时数据</strong>
+          <button class="btn" onclick="document.getElementById('onboardingCard').style.display='none'">收起</button>
+        </div>
+        <p style="margin-top:6px;color:var(--text-1);line-height:1.5;" id="onboardDesc"></p>
+        <div class="code-box" id="onboardCmd"></div>
+      </div>
+
+      <div class="map-legend" id="mapLegend"></div>
+
+      <div class="probe-card" id="probeCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="color:#38bdf8;" id="probeTitle">街区探针</strong>
+          <button class="btn" style="padding:2px 7px;" onclick="document.getElementById('probeCard').style.display='none'">×</button>
+        </div>
+        <div id="probeBody" style="font-size:11.5px;line-height:1.6;color:var(--text-1);"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px;" id="btnProbeAgent">调用碳脉 Agent + 千舆 MCP 深度诊断</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: CarbonPulse Spatial AI Agent + Live MCP Trace -->
+    <aside class="panel panel-right">
+      <div class="agent-header">
+        <div>
+          <div style="font-weight:700;font-size:13px;">碳脉 Agent · 千舆 MCP 编排器</div>
+          <div style="font-size:10.5px;color:var(--text-2);">透明思维链 · 本地精算 + 千舆云端 MCP 双引擎</div>
+        </div>
+        <span class="badge badge-blue" id="agentStateBadge">待命</span>
+      </div>
+
+      <div class="agent-stream" id="agentStream">
+        <div class="msg-answer">
+          <h3>欢迎使用「碳脉·千舆」空间智能体</h3>
+          <p>作者：<strong>高超（复旦大学 &amp; 长安大学）</strong>。系统依托高德千舆官方 MCP Server，已完成<strong>上海外环（4,054 kt · 电动化 41.1%）</strong>、<strong>北京五环（2,477 kt）</strong>、<strong>西安绕城（1,579 kt）</strong>、<strong>榆林横山（1,192 kt · 重卡碳排 60.9%）</strong>、<strong>南昌中心四区（450 kt）</strong>全量实证入库（共 <strong>28,755 条路段 × 61–62 天 + 70.8 万高精度人流网格</strong>）。</p>
+          <p style="margin-top:6px;color:var(--text-2);">点击下方快捷指令或直接提问，我将实时编排多城精算与高德千舆官方 MCP 算子并联动左侧地图。</p>
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="chip" data-q="对比北京、上海、西安、南昌、榆林横山多城的交通碳排结构、重卡占比与人群暴露不平等">多城碳谱全维度对比</button>
+        <button class="chip" data-q="为榆林横山规划60%重卡电动化换电走廊与50%穿城货车分流方案并调用千舆MCP">榆林重卡换电走廊推演</button>
+        <button class="chip" data-q="为上海外环规划65%集卡电动化与内环6.5km低排放区LEZ并调用千舆MCP">上海外环集卡+内环LEZ</button>
+        <button class="chip" data-q="在西安明城墙4.5公里划定低排放区LEZ限行35%并调用千舆MCP生成高德踏勘地图">西安明城墙LEZ+踏勘图</button>
+      </div>
+
+      <form class="agent-input-bar" id="agentForm">
+        <input type="text" id="agentInput" placeholder="输入空间减碳决策指令，如：榆林重卡电动化70%能减多少碳？" />
+        <button type="submit" class="btn btn-primary">发送</button>
+      </form>
+    </aside>
+  </main>
+
+  <!-- Modal: Five-City Gradient Comparison -->
+  <div class="modal-backdrop" id="modalCompare">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>中国典型城市交通碳排与人群暴露梯度总览</h2>
+        <button class="btn" onclick="closeModal('modalCompare')">关闭</button>
+      </div>
+      <p style="color:var(--text-2);margin-bottom:12px;line-height:1.5;">
+        横跨「超大首都（北京）· 国际港口（上海）· 西部历史中心（西安）· 中部滨江省会（南昌）· 能源重卡县域（榆林横山）」典型城市梯度。严格零造假，所有实证指标均直接来自高德千舆开放平台原始路网车流与人流网格。作者：高超（复旦大学 &amp; 长安大学）。
+      </p>
+      <div id="compareTableWrap"></div>
+      <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="card">
+          <div class="card-title"><span>跨城碳排结构对比：重卡碳排% vs 新能源渗透%</span></div>
+          <div style="position:relative;height:190px;"><canvas id="chartFiveStruct"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>跨城年交通碳排 (kt) 与暴露基尼系数</span></div>
+          <div style="position:relative;height:190px;"><canvas id="chartFiveCo2"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Amap Qianyu MCP Configuration -->
+  <div class="modal-backdrop" id="modalMcp">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>高德千舆官方 MCP Server 连接配置</h2>
+        <button class="btn" onclick="closeModal('modalMcp')">关闭</button>
+      </div>
+      <p style="color:var(--text-1);line-height:1.5;">
+        网关地址：<code>https://aicloud.amap.com/rest/api/qianyu/mcp</code>（Streamable HTTP / JSON-RPC 2.0）。<br/>
+        填入你的高德开放平台 Web 服务 Key（仅保存在当前进程内存，不落盘），即可实时调用 <code>isochrone</code>、<code>poi_category_stats</code>、<code>crowd_aggregate_profile</code>、<code>personal_map</code> 等 22 个官方算子。
+      </p>
+      <input type="password" class="modal-input" id="mcpKeyInput" placeholder="粘贴你的 QIANYU_API_KEY（或启动前 export QIANYU_API_KEY=...）" />
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" id="btnSaveMcpKey">保存并连通测试 (tools/list)</button>
+        <button class="btn" id="btnClearMcpKey">清除 Key（切回报文预览模式）</button>
+      </div>
+      <div class="code-box" id="mcpTestOut" style="margin-top:12px;display:none;"></div>
+    </div>
+  </div>
+
+  <script src="./vendor/leaflet.js"></script>
+  <script src="./vendor/chart.umd.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

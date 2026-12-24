@@ -1,0 +1,190 @@
+{
+  "project": {
+    "name": "碳脉·千舆 (CarbonPulse-Qianyu)",
+    "subtitle": "基于高德千舆时空大数据与自然街区拓扑的城市交通碳排诊断、人群暴露评估与零碳走廊规划空间智能体",
+    "author": "高超（复旦大学 & 长安大学）",
+    "version": "1.1.0",
+    "crs": "GCJ-02"
+  },
+  "emission_factors": {
+    "source": "生态环境部《道路机动车大气污染物排放清单编制技术指南》& IPCC 2006 / COPERT-China 综合实测口径",
+    "note": "支持双口径切换：尾气直接排放 (Tank-to-Wheel, TTW) 与 含电网全生命周期 (Well-to-Wheel, WTW，中国电网2026综合因子 0.52 kgCO2/kWh)",
+    "co2_g_per_km_ttw": {
+      "pc_gasoline": 186.0,
+      "pc_phev": 88.0,
+      "pc_hev": 124.0,
+      "pc_bev": 0.0,
+      "pc_diesel": 205.0,
+      "pc_other": 145.0,
+      "truck_diesel": 790.0,
+      "truck_gasoline": 410.0,
+      "truck_lng": 615.0,
+      "truck_bev": 0.0,
+      "truck_phev": 320.0,
+      "bus_avg": 540.0
+    },
+    "co2_g_per_km_wtw": {
+      "pc_gasoline": 224.0,
+      "pc_phev": 132.0,
+      "pc_hev": 149.0,
+      "pc_bev": 72.0,
+      "pc_diesel": 246.0,
+      "pc_other": 170.0,
+      "truck_diesel": 948.0,
+      "truck_gasoline": 492.0,
+      "truck_lng": 730.0,
+      "truck_bev": 265.0,
+      "truck_phev": 460.0,
+      "bus_avg": 640.0
+    },
+    "toxicity_weight_pm_nox": {
+      "pc_gasoline": 1.0,
+      "pc_phev": 0.45,
+      "pc_hev": 0.65,
+      "pc_bev": 0.12,
+      "pc_diesel": 2.4,
+      "pc_other": 0.8,
+      "truck_diesel": 8.6,
+      "truck_gasoline": 3.5,
+      "truck_lng": 2.8,
+      "truck_bev": 0.35,
+      "truck_phev": 2.2,
+      "bus_avg": 3.2
+    },
+    "power_code_map": {
+      "0": "汽油 (Gasoline)",
+      "1": "插电混动 (PHEV)",
+      "2": "油电/增程混动 (HEV/EREV)",
+      "3": "纯电动 (BEV)",
+      "4": "柴油 (Diesel)",
+      "5": "天然气/LNG/其他 (CNG/LNG)"
+    },
+    "vehicle_type_map": {
+      "0": "乘用车 (Passenger)",
+      "1": "客车/公交 (Bus)",
+      "2": "货车/重卡 (Truck/HDV)"
+    }
+  },
+  "cities": [
+    {
+      "id": "xian",
+      "name": "西安",
+      "en_name": "Xi'an",
+      "tier": "国家中心城市 · 历史环路大都市",
+      "archetype": "古都核心慢行保护 + 多环路过境分流",
+      "center": [108.94703, 34.25943],
+      "center_name": "钟楼/明城墙核心",
+      "zoom": 12,
+      "adcodes": ["610102", "610103", "610104", "610111", "610112", "610113"],
+      "boundary_file": "../boundary.geojson",
+      "blocks_shp": "../提取交通小区/xian_natural_blocks_shp/gcj02/xian_natural_blocks_gcj02.shp",
+      "aoi_shp": "../提取交通小区/xian_chengliuqu_shp/gcj02/xian_chengliuqu_blocks_gcj02.shp",
+      "grid_csv": "../xian_ring_grid_traffic_stats_20251201_20261126.csv",
+      "road_csvs": [
+        "../xian_ring_road_traffic_20260927_20261027.csv",
+        "../xian_ring_road_traffic_20261028_20261127.csv"
+      ],
+      "default_policy": {
+        "name": "明城墙—二环低排放区 (LEZ) + 绕城货运绿色分流",
+        "lez_radius_km": 4.5,
+        "lez_ice_reduction_pct": 35,
+        "truck_ev_replace_pct": 40,
+        "pc_ev_replace_pct": 25,
+        "arterial_diversion_pct": 30
+      }
+    },
+    {
+      "id": "yulin",
+      "name": "榆林横山",
+      "en_name": "Yulin-Hengshan",
+      "tier": "西部能源重化工基地 · 重卡物流枢纽",
+      "archetype": "能源重卡电动化换电走廊 + 城镇穿城货运绕行",
+      "center": [109.73456, 38.28521],
+      "center_name": "榆阳城区中心",
+      "zoom": 10,
+      "adcodes": ["610802", "610803"],
+      "boundary_file": "../yulin_hengshan_boundary.geojson",
+      "blocks_shp": "../提取交通小区/yulin_hengshan_shp/gcj02/yulin_hengshan_blocks_gcj02.shp",
+      "grid_csv": "../grids.csv",
+      "road_csvs": [
+        "../yulin_hengshan_road_traffic_20260927_20261027.csv",
+        "../yulin_hengshan_road_traffic_20261028_20261127.csv"
+      ],
+      "default_policy": {
+        "name": "煤运重卡电动化换电走廊 + 穿城重卡外环分流",
+        "lez_radius_km": 6.0,
+        "lez_ice_reduction_pct": 25,
+        "truck_ev_replace_pct": 60,
+        "pc_ev_replace_pct": 20,
+        "arterial_diversion_pct": 50
+      }
+    },
+    {
+      "id": "nanchang",
+      "name": "南昌",
+      "en_name": "Nanchang",
+      "tier": "中部区域省会 · 滨江跨江成长型都市",
+      "archetype": "赣江跨江廊道低碳优化 + 中心四区高密街区防暴露",
+      "center": [115.89215, 28.67649],
+      "center_name": "八一广场/老城核心",
+      "zoom": 12,
+      "adcodes": ["360102", "360103", "360104", "360111"],
+      "district_names": ["东湖区", "西湖区", "青云谱区", "青山湖区"],
+      "blocks_shp": "../提取交通小区/nanchang_natural_blocks_shp/gcj02/nanchang_natural_blocks_gcj02.shp",
+      "districts_shp": "../提取交通小区/nanchang_natural_blocks_shp/gcj02/nanchang_districts_gcj02.shp",
+      "raw_dir": "data/raw/nanchang",
+      "default_policy": {
+        "name": "老城滨江慢行低排区 + 跨江通勤电动公交优先",
+        "lez_radius_km": 4.0,
+        "lez_ice_reduction_pct": 30,
+        "truck_ev_replace_pct": 45,
+        "pc_ev_replace_pct": 30,
+        "arterial_diversion_pct": 35
+      }
+    },
+    {
+      "id": "shanghai",
+      "name": "上海",
+      "en_name": "Shanghai",
+      "tier": "超大国际港口都市 · 高新能源渗透标杆",
+      "archetype": "外环港口集卡零碳化 + 内环超密人群尾气暴露压降",
+      "center": [121.47370, 31.23042],
+      "center_name": "人民广场/内环核心",
+      "zoom": 12,
+      "adcodes": ["310101", "310104", "310105", "310106", "310107", "310109", "310110"],
+      "district_names": ["黄浦区", "徐汇区", "长宁区", "静安区", "普陀区", "虹口区", "杨浦区"],
+      "boundary_file": "config/shanghai_ring.geojson",
+      "raw_dir": "data/raw/shanghai",
+      "default_policy": {
+        "name": "内环超低排放区 (ULEZ) + 外环港城集卡纯电替代",
+        "lez_radius_km": 6.5,
+        "lez_ice_reduction_pct": 45,
+        "truck_ev_replace_pct": 65,
+        "pc_ev_replace_pct": 40,
+        "arterial_diversion_pct": 40
+      }
+    },
+    {
+      "id": "beijing",
+      "name": "北京",
+      "en_name": "Beijing",
+      "tier": "超大首都都市圈 · 多环路控车与双碳治理典范",
+      "archetype": "二环—五环阶梯式低排放治理 + 过境柴油货车外迁",
+      "center": [116.39747, 39.90882],
+      "center_name": "天安门/二环核心",
+      "zoom": 11,
+      "adcodes": ["110101", "110102", "110105", "110106", "110107", "110108"],
+      "district_names": ["东城区", "西城区", "朝阳区", "丰台区", "石景山区", "海淀区"],
+      "boundary_file": "config/beijing_ring.geojson",
+      "raw_dir": "data/raw/beijing",
+      "default_policy": {
+        "name": "二环核心零排示范 + 五环柴油货车全电动替代",
+        "lez_radius_km": 7.0,
+        "lez_ice_reduction_pct": 40,
+        "truck_ev_replace_pct": 70,
+        "pc_ev_replace_pct": 35,
+        "arterial_diversion_pct": 45
+      }
+    }
+  ]
+}

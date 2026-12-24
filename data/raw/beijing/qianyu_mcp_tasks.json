@@ -1,0 +1,41 @@
+{
+  "road_beijing_ring_p1": {
+    "kind": "road",
+    "mcp_tool": "road_traffic_count",
+    "task_key": "road_beijing_ring_p1",
+    "startTime": "20260929",
+    "endTime": "20261028",
+    "out_file": "road_traffic_beijing_ring_20260929_20261028.csv",
+    "requestId": "cp5-road_beijing_ring_p1-fd36e353",
+    "taskId": "at1-a4fb3918f709c2b04795b0c513f89c774e2be15fedc15e",
+    "taskType": "ROAD_TRAFFIC_JOB",
+    "status": "downloaded",
+    "bytes": 375918545
+  },
+  "road_beijing_ring_p2": {
+    "kind": "road",
+    "mcp_tool": "road_traffic_count",
+    "task_key": "road_beijing_ring_p2",
+    "startTime": "20261029",
+    "endTime": "20261128",
+    "out_file": "road_traffic_beijing_ring_20261029_20261128.csv",
+    "requestId": "cp5-road_beijing_ring_p2-c308fd37",
+    "taskId": "at1-1128bb485544555b9de44deefb48a5bcac3d451f9a5931",
+    "taskType": "ROAD_TRAFFIC_JOB",
+    "status": "downloaded",
+    "bytes": 394126181
+  },
+  "grid_beijing_ring": {
+    "kind": "grid",
+    "mcp_tool": "grid_traffic_stats",
+    "task_key": "grid_beijing_ring",
+    "startTime": "20251201",
+    "endTime": "20261126",
+    "out_file": "grid_traffic_beijing_ring_20251201_20261126.csv",
+    "requestId": "cp5-grid_beijing_ring-ed208f13",
+    "taskId": "at1-042304aa008ca51474a1390ba55ad18b04b4e5ba2f280f",
+    "taskType": "RESIDENT_STATISTICS_TASK",
+    "status": "downloaded",
+    "bytes": 12888612
+  }
+}

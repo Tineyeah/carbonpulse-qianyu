@@ -1,0 +1,10 @@
+# Exclude massive raw Qianyu CSVs (1.7 GB) and build caches from Git
+data/raw/**/*.csv
+data/raw/**/result_*.json
+__pycache__/
+*.pyc
+.DS_Store
+submission_package/declaration-of-conformity_raw.docx
+submission_package/carbonpulse_5cities/
+submission_package/*.zip
+submission_package/*.docx
